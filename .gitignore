@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+/evals/out/
+*_log.csv
+*_log.json
+*.key
+/preview*.mp4
+/review/

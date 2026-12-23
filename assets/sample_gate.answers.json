@@ -1,0 +1,72 @@
+[
+ {
+  "plate": "WTV5834",
+  "direction": "IN",
+  "crossed": 1.66,
+  "plate_width": 52,
+  "dirty": false
+ },
+ {
+  "plate": "NTY0189",
+  "direction": "OUT",
+  "crossed": 1.74,
+  "plate_width": 99,
+  "dirty": false
+ },
+ {
+  "plate": "2ATB244",
+  "direction": "OUT",
+  "crossed": 4.73,
+  "plate_width": 112,
+  "dirty": false
+ },
+ {
+  "plate": "3ZKN214",
+  "direction": "OUT",
+  "crossed": 8.97,
+  "plate_width": 118,
+  "dirty": false
+ },
+ {
+  "plate": "4JBL678",
+  "direction": "OUT",
+  "crossed": 13.49,
+  "plate_width": 102,
+  "dirty": false
+ },
+ {
+  "plate": "0DOV067",
+  "direction": "OUT",
+  "crossed": 17.26,
+  "plate_width": 53,
+  "dirty": false
+ },
+ {
+  "plate": "8VWI462",
+  "direction": "OUT",
+  "crossed": 20.64,
+  "plate_width": 77,
+  "dirty": false
+ },
+ {
+  "plate": "SQV8998",
+  "direction": "OUT",
+  "crossed": 24.56,
+  "plate_width": 100,
+  "dirty": false
+ },
+ {
+  "plate": "RLX9848",
+  "direction": "OUT",
+  "crossed": 27.01,
+  "plate_width": 102,
+  "dirty": false
+ },
+ {
+  "plate": "7VLE137",
+  "direction": "IN",
+  "crossed": 28.88,
+  "plate_width": 105,
+  "dirty": false
+ }
+]

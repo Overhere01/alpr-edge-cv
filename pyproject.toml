@@ -1,0 +1,18 @@
+[project]
+name = "alpr-edge-cv"
+version = "1.0.0"
+description = "Read license plates from gate video into a log, entirely on your own computer"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.14"
+dependencies = ["numpy", "onnxruntime", "opencv-python"]
+
+[dependency-groups]
+dev = ["pillow", "pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
