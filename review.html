@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate review</title>
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#f4f5f3, #16191a); --card: light-dark(#fff, #202526); --ink: light-dark(#1b2122, #e9eeec);
+  --soft: light-dark(#566063, #a3afaf); --edge: light-dark(#d5dad8, #394143); --go: light-dark(#14664a, #6fd3a9); --on-go: light-dark(#fff, #0d2119);
+  --warn: light-dark(#8f4a00, #f5b460); --pick: light-dark(#e2eee8, #27382f); --line: #ffb020; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--edge); background: var(--card); }
+h1 { font-size: 18px; margin: 0; } h2 { font-size: 20px; margin: 0 0 4px; }
+#file { color: var(--soft); flex: 1 1 180px; overflow-wrap: anywhere; }
+main { max-width: 1160px; margin: 0 auto; padding: 24px; }
+.soft { color: var(--soft); } p { margin: 0 0 12px; }
+button, .button { font: inherit; font-weight: 600; padding: 9px 16px; min-height: 42px; border-radius: 8px; border: 1px solid var(--edge); background: var(--card); color: var(--ink); cursor: pointer; }
+.go { background: var(--go); color: var(--on-go); border-color: var(--go); }
+:focus-visible { outline: 3px solid var(--line); outline-offset: 2px; }
+input, select { font: inherit; padding: 8px 10px; min-height: 42px; border-radius: 8px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); width: 100%; }
+label { display: block; font-weight: 600; } label .soft { font-weight: 400; display: block; font-size: 14px; }
+#error { background: var(--card); border: 1px solid var(--warn); color: var(--warn); padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+#drop { border: 2px dashed var(--edge); border-radius: 14px; padding: 72px 24px; text-align: center; background: var(--card); }
+#drop.over { border-color: var(--go); background: var(--pick); }
+#setup { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+#fields { display: grid; gap: 16px; }
+#stage { position: relative; touch-action: none; cursor: grab; width: fit-content; max-width: 100%; margin: 0 auto; }
+#stage img { display: block; max-width: 100%; max-height: 66vh; border-radius: 8px; user-select: none; }
+#gate { position: absolute; background: var(--line); box-shadow: 0 0 0 1px #0008; pointer-events: none; }
+#gate span { position: absolute; background: var(--line); color: #221500; font-weight: 700; font-size: 14px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+progress { width: 100%; height: 14px; accent-color: var(--go); }
+#work { max-width: 520px; margin: 60px auto; text-align: center; }
+#review { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+#tabs { display: flex; gap: 8px; margin-bottom: 10px; } #tabs button { flex: 1; padding: 6px; } #tabs [aria-pressed=true] { background: var(--pick); border-color: var(--go); }
+#list { list-style: none; margin: 0; padding: 0; max-height: 72vh; overflow: auto; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); }
+#list button { width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; background: none; font-weight: 400; display: grid; grid-template-columns: 1fr auto; }
+#list button:focus-visible { outline-offset: -3px; } #list [aria-current=true] { background: var(--pick); }
+#list b { font: 600 17px ui-monospace, monospace; letter-spacing: .05em; } #list small { color: var(--soft); } #list .todo { color: var(--warn); font-weight: 600; } #list .gone b { text-decoration: line-through; }
+#card { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; padding: 20px; }
+#views { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+#views img { width: 100%; height: 150px; object-fit: contain; background: #111; border-radius: 8px; }
+#entry { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; margin-bottom: 14px; }
+#plate { font: 700 30px ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; }
+#plate, #direction { height: 56px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 800px) { #setup, #review { grid-template-columns: minmax(0, 1fr); } #list { max-height: 34vh; } main { padding: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Plate review</h1><span id="file"></span>
+  <button id="again" hidden>New video</button>
+  <button id="save" class="go" hidden>Download log</button>
+</header>
+<main>
+  <div id="error" role="alert" hidden></div>
+
+  <section id="add">
+    <div id="drop">
+      <h2>Drop a gate video here</h2>
+      <p class="soft">It stays on this computer.</p>
+      <button id="choose" class="go">Choose a video</button>
+      <input id="picker" type="file" accept="video/*,.mkv" hidden>
+    </div>
+  </section>
+
+  <section id="setup" hidden>
+    <div>
+      <div id="stage"><img id="frame" alt="A frame from the video" draggable="false"><div id="gate"><span id="way"></span></div></div>
+      <label style="margin-top:14px">Look at another moment<input id="at" type="range" min="0" max="1" step="0.01" value="0.1"></label>
+    </div>
+    <div id="fields">
+      <div><h2>Set the gate</h2><p class="soft">Drag the line to where vehicles pass the gate.</p></div>
+      <label>Line position<input id="line" type="range" min="0.02" max="0.98" step="0.01" value="0.5"></label>
+      <label>Vehicles coming in move
+        <select id="entering"><option value="right">to the right</option><option value="left">to the left</option><option value="down">down, towards the camera</option><option value="up">up, away from the camera</option></select></label>
+      <label>Plate format, if you know it<span class="soft">A for a letter, 9 for a digit. Separate several with commas.</span>
+        <input id="formats" placeholder="AAA9999" autocomplete="off" spellcheck="false"></label>
+      <label>Recording began, if you want real times<input id="start" type="datetime-local" step="1"></label>
+      <button id="run" class="go">Read plates</button>
+    </div>
+  </section>
+
+  <section id="work" hidden>
+    <h2 id="working">Reading plates</h2>
+    <progress id="bar" max="1" value="0" aria-labelledby="working"></progress>
+    <p id="left" class="soft"></p>
+    <button id="stop">Stop</button>
+  </section>
+
+  <section id="review" hidden>
+    <div>
+      <div id="tabs"><button id="todo" aria-pressed="true"></button><button id="all" aria-pressed="false"></button></div>
+      <ul id="list"></ul>
+      <p id="notes" class="soft" style="margin-top:10px"></p>
+    </div>
+    <form id="card">
+      <h2 id="title"></h2><p id="why" class="soft"></p>
+      <div id="views"></div>
+      <div id="entry">
+        <label>Plate<input id="plate" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <label>Direction<select id="direction"><option value="IN">In</option><option value="OUT">Out</option><option value="">Not known</option></select></label>
+      </div>
+      <div class="row">
+        <button class="go" id="confirm">Confirm (Enter)</button>
+        <button type="button" id="remove">Not a vehicle</button>
+        <button type="button" id="skip">Skip</button>
+      </div>
+    </form>
+    <div id="finished" hidden><h2>Everything is checked</h2><p class="soft">Download the log, or open All to look again.</p></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let job = {state: "empty", vehicles: []}, current = null, filter = "todo", began = 0, sending = false;
+
+async function send(path, body, headers = {}) {
+  let answer;
+  try {
+    const r = await fetch(path, body === undefined ? {} : {method: "POST", body, headers});
+    answer = await r.json();
+  } catch { answer = {error: "The review page has stopped running. Start it again from the terminal."}; }
+  $("error").hidden = !answer.error;
+  $("error").textContent = answer.error || "";
+  if (answer.state) job = answer;
+  return !answer.error;
+}
+const post = (path, data) => send(path, JSON.stringify(data));
+
+function show() {
+  $("add").hidden = job.state !== "empty"; $("setup").hidden = job.state !== "loaded";
+  $("work").hidden = job.state !== "running"; $("review").hidden = job.state !== "ready";
+  $("again").hidden = !["loaded", "ready"].includes(job.state); $("save").hidden = job.state !== "ready";
+  $("file").textContent = job.name || "";
+  if (job.state === "running") poll();
+  if (job.state === "ready") draw();
+}
+
+// Adding a video
+async function add(file) {
+  if (!file || sending) return;
+  sending = true;
+  $("choose").disabled = true; $("choose").textContent = "Opening…";
+  await send("/video", file, {"X-Name": encodeURIComponent(file.name)});
+  sending = false;
+  $("choose").disabled = false; $("choose").textContent = "Choose a video"; $("picker").value = "";
+  if (job.state === "loaded") frame();
+  show();
+}
+$("choose").onclick = () => $("picker").click();
+$("picker").onchange = e => add(e.target.files[0]);
+addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
+addEventListener("dragleave", () => $("drop").classList.remove("over"));
+addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("over"); if (job.state === "empty") add(e.dataTransfer.files[0]); });
+$("again").onclick = () => {
+  if (job.state === "ready" && !confirm("Start a new video? Download the log first if you want to keep it.")) return;
+  job = {state: "empty", vehicles: []}; current = null; show();
+};
+
+// The gate line
+function frame() { $("frame").src = "/frame?at=" + $("at").value + "&v=" + Date.now(); }
+function gate() {
+  const at = $("line").value * 100 + "%", side = ["left", "right"].includes($("entering").value), g = $("gate").style, w = $("way").style;
+  Object.assign(g, side ? {left: at, top: 0, width: "4px", height: "100%", transform: "translateX(-2px)"} : {top: at, left: 0, height: "4px", width: "100%", transform: "translateY(-2px)"});
+  Object.assign(w, side ? {top: "12px", left: "50%", transform: "translateX(-50%)"} : {left: "50%", top: "50%", transform: "translate(-50%, -50%)"});
+  $("way").textContent = {right: "In →", left: "← In", down: "In ↓", up: "In ↑"}[$("entering").value];
+}
+function drag(e) {
+  const box = $("stage").getBoundingClientRect(), side = ["left", "right"].includes($("entering").value);
+  $("line").value = side ? (e.clientX - box.left) / box.width : (e.clientY - box.top) / box.height;
+  gate();
+}
+$("stage").onpointerdown = e => { $("stage").setPointerCapture(e.pointerId); drag(e); };
+$("stage").onpointermove = e => { if ($("stage").hasPointerCapture(e.pointerId)) drag(e); };
+$("line").oninput = $("entering").onchange = gate;
+$("at").onchange = frame;
+$("run").onclick = async () => {
+  await post("/run", {entering: $("entering").value, line: +$("line").value, formats: $("formats").value, start: $("start").value});
+  began = Date.now(); show();
+};
+
+// Progress
+async function poll() {
+  const part = job.total ? Math.min(1, job.done / job.total) : 0, spent = (Date.now() - began) / 1000;
+  $("bar").value = part;
+  $("left").textContent = part >= 0.99 ? "Saving pictures of each plate…" : `${Math.round(part * 100)}%` +
+    (began && spent > 3 && part > 0.03 ? `, about ${Math.max(1, Math.round(spent / part - spent))} seconds left` : "");
+  await new Promise(r => setTimeout(r, 500));
+  if (job.state !== "running") return;
+  if (!await send("/status")) return setTimeout(poll, 2000);
+  if (job.state === "running") return poll();
+  if (job.error) { $("error").hidden = false; $("error").textContent = job.error; }
+  if (job.state === "loaded") frame();
+  current = null; filter = job.vehicles.some(waiting) ? "todo" : "all"; show();
+}
+$("stop").onclick = () => post("/stop", {});
+
+// Checking
+const waiting = v => v.status === "NEEDS_REVIEW" && !v.removed;
+const clock = v => { const t = v.timestamp; return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`; };
+function draw(focus = true) {
+  const todo = job.vehicles.filter(waiting), rows = filter === "todo" ? todo : job.vehicles;
+  $("todo").textContent = `To check (${todo.length})`; $("all").textContent = `All (${job.vehicles.length})`;
+  $("todo").setAttribute("aria-pressed", filter === "todo"); $("all").setAttribute("aria-pressed", filter === "all");
+  if (!rows.some(v => v.id === current)) current = (rows.find(v => v.id > (current ?? -1)) || rows[0])?.id ?? null;
+  $("list").replaceChildren(...rows.map(v => {
+    const li = document.createElement("li"), b = document.createElement("button"), name = document.createElement("b"), when = document.createElement("small"), state = document.createElement("small");
+    name.textContent = v.plate || "No read"; when.textContent = `${clock(v)} ${v.direction}`;
+    state.textContent = v.removed ? "Removed" : {NEEDS_REVIEW: "To check", VERIFIED: "Read by tool", CHECKED: "Checked"}[v.status];
+    if (waiting(v)) state.className = "todo";
+    if (v.removed) b.className = "gone";
+    b.setAttribute("aria-current", v.id === current);
+    b.onclick = () => { current = v.id; draw(); };
+    b.append(name, when, state); li.append(b); return li;
+  }));
+  $("list").hidden = !rows.length;
+  $("list").querySelector("[aria-current=true]")?.scrollIntoView({block: "nearest"});
+  $("notes").textContent = [...job.problems, job.brief ? `${job.brief} sightings were too brief to list.` : ""].join(" ");
+  const v = job.vehicles.find(v => v.id === current);
+  $("card").hidden = !v; $("finished").hidden = !!v;
+  if (!v) { $("finished").querySelector("h2").textContent = job.vehicles.length ? "Everything is checked" : "No vehicles found"; return; }
+  $("title").textContent = `Vehicle ${v.id + 1} of ${job.vehicles.length}`;
+  const said = v.reason ? v.reason[0].toUpperCase() + v.reason.slice(1) + ". " : "";
+  $("why").textContent = said + `${v.reads} reads, ${Math.round(v.confidence * 100)}% agreement.`;
+  $("views").replaceChildren(...Array.from({length: v.pictures}, (_, n) => Object.assign(new Image(), {src: `/picture?name=${v.id}-${n}.png`, alt: `Plate of vehicle ${v.id + 1}, view ${n + 1}`})));
+  $("plate").value = v.plate; $("direction").value = v.direction;
+  $("remove").textContent = v.removed ? "Put back" : "Not a vehicle";
+  if (focus) $("plate").focus({preventScroll: true});
+}
+function next() {
+  const rows = filter === "todo" ? job.vehicles.filter(waiting) : job.vehicles;
+  current = (rows.find(v => v.id > (current ?? -1)) || rows[0])?.id ?? null; draw();
+}
+$("card").onsubmit = async e => {
+  e.preventDefault();
+  if (await post("/check", {id: current, plate: $("plate").value, direction: $("direction").value})) next();
+};
+$("remove").onclick = async () => {
+  const v = job.vehicles.find(v => v.id === current);
+  if (v.removed ? await post("/check", {id: current, plate: $("plate").value, direction: $("direction").value}) : await post("/check", {id: current, removed: true})) v.removed ? draw() : next();
+};
+$("skip").onclick = next;
+$("todo").onclick = () => { filter = "todo"; draw(false); };
+$("all").onclick = () => { filter = "all"; draw(false); };
+$("save").onclick = () => {
+  const n = job.vehicles.filter(waiting).length;
+  if (!n || confirm(`${n} still to check. They will be marked NEEDS_REVIEW in the log. Download anyway?`)) location.href = "/log.csv";
+};
+
+gate();
+send("/status").then(() => { if (job.state === "loaded") frame(); show(); });
+</script>
+</body>
+</html>

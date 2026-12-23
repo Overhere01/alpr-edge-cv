@@ -1,7 +1,10 @@
-.PHONY: run test eval
+.PHONY: run review test eval
 
 run:
 	uv run python alpr.py assets/sample_gate.mp4 --format AAA9999 --format 9AAA999 --overwrite
+
+review:
+	uv run python review.py
 
 test:
 	uv run pytest -q

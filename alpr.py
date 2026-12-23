@@ -293,6 +293,28 @@ def events(tracks, size, entering="right", line=0.5, formats=()):
     return sorted(out, key=lambda e: e["timestamp"]), brief
 
 
+def process(video, entering="right", line=0.5, formats=(), problems=None, progress=None):
+    """Read a whole video: (one entry per vehicle, number of sightings too brief to log)."""
+    size = []
+
+    def frames():
+        for n, (seconds, frame) in enumerate(read_video(video, problems), 1):
+            size[:] = frame.shape[1::-1]
+            if progress:
+                progress(n)
+            yield seconds, frame
+
+    scans = scan(frames(), make_look())
+    return events(track(scans), size, entering, line, formats)
+
+
+def check_formats(formats):
+    formats = [f.strip().upper() for f in formats]
+    if bad := [f for f in formats if not re.fullmatch("[A9]{2,10}", f)]:
+        raise ValueError(f"{bad[0]}: use only A for a letter and 9 for a digit, 2 to 10 long")
+    return formats
+
+
 # --- output --------------------------------------------------------------------------------------
 
 
@@ -378,9 +400,10 @@ def main(argv=None):
         p.error("--out must end in .csv or .json")
     if not 0 < a.line < 1:
         p.error("--line must be between 0 and 1")
-    formats = [f.upper() for f in a.format]
-    if bad := [f for f in formats if not re.fullmatch("[A9]{2,10}", f)]:
-        p.error(f"--format {bad[0]}: use only A for a letter and 9 for a digit, 2 to 10 long")
+    try:
+        formats = check_formats(a.format)
+    except ValueError as e:
+        p.error(f"--format {e}")
     if a.hash_key and (a.review_crops or a.preview):
         p.error("--hash-key hides plates, but --review-crops and --preview would show them")
     if a.preview and a.preview.suffix.lower() != ".mp4":
@@ -396,15 +419,8 @@ def main(argv=None):
                 raise ValueError("The output would replace the video. Choose another name.")
             if path.exists() and not a.overwrite:
                 raise ValueError(f"{path} already exists. Pass --overwrite to replace it.")
-        problems, size = [], []
-
-        def frames():
-            for seconds, frame in read_video(a.video, problems):
-                size[:] = frame.shape[1::-1]
-                yield seconds, frame
-
-        scans = scan(frames(), make_look())
-        found, brief = events(track(scans), size, a.entering, a.line, formats)
+        problems = []
+        found, brief = process(a.video, a.entering, a.line, formats, problems)
         out.parent.mkdir(parents=True, exist_ok=True)
         write_log(out, found, a.start, key)
         if a.review_crops or a.preview:

@@ -35,6 +35,16 @@ uv run python alpr.py gate.mp4 --in right --format AAA9999 --start 2026-12-23T08
 
 **Use `--format` if you can.** It settles whether a shape is a letter or a digit, such as `O` or `0`.
 
+### Review page
+
+```bash
+make review
+```
+
+This opens a page at `http://127.0.0.1:8765` that only your computer can reach. Drop in a video, drag the line to the gate, then check each doubtful plate beside its pictures: correct it if needed and press Enter. **Download the log before you close it.** The video copy, pictures and corrections are deleted when you press Ctrl+C.
+
+Plates a person has checked are marked `CHECKED`, and a corrected one keeps the original read in the reason column. The page lists doubtful plates first, but `VERIFIED` reads can be wrong too, so look through **All** when it matters.
+
 ### The log
 
 One row per vehicle: time, direction (`IN` or `OUT`), plate, confidence, number of reads, and `VERIFIED` or `NEEDS_REVIEW` with the reason. A plate goes to review when it has fewer than 3 reads, the reads disagree, it is under 80 pixels wide, it doesn't fit the format, it never crossed the line, or it contains shapes nobody could tell apart (`O` and `Q`, and without a format also `0`, `1` and `I`).
@@ -87,7 +97,7 @@ Measured on a separate 40-vehicle practice clip:
 ## Privacy
 
 - Nothing is sent anywhere. A test runs the tool with the network blocked (macOS only).
-- No pictures are saved unless you ask for them.
+- The command saves no pictures unless you ask for them. The review page keeps its copies in a temporary folder until you stop it.
 - `--hash-key` replaces each plate with a keyed hash, so you can count repeat visits without storing plates. Make a secret with `openssl rand -hex 32 > gate.key`. **This is pseudonymous, not anonymous:** anyone with the secret can test a plate against the log, and a misread plate gets a different hash. A plain SHA-256 would be no protection, because there are few enough plates to try them all.
 
 ## Not included
@@ -97,7 +107,7 @@ Live cameras, gate control, billing, watchlists, and stacked two-line or non-Lat
 ## Development
 
 ```bash
-make test   # logic, plus blank, noisy and damaged video
+make test   # logic, plus blank, noisy and damaged video, and the review page
 make eval   # the results above; needs ffmpeg
 ```
 
