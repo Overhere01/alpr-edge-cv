@@ -8,6 +8,29 @@ Reads license plates from gate video and logs each vehicle once, with the time a
 
 > **This is a demonstration, not a system to bill or ticket from.** On its own test it reads about 79% of good-sized plates correctly, short of the 92% it aimed for. A person should check any read before acting on it. Many places also have laws about recording plates: check yours first.
 
+## In plain terms
+
+Imagine a guard at a gate writing down the license plate of every car that passes, with the time and whether it was
+coming or going. This tool does that from a video of the gate, and tells you which plates to double-check.
+
+1. **It looks for plates.** A video is a fast series of still pictures. The tool searches each one for anything that
+   looks like a license plate.
+2. **It reads each plate many times.** One picture can be blurred, dim or full of glare, so the tool reads the same
+   plate in picture after picture as the car moves.
+3. **It takes a vote.** Say most readings have an 8 in the third spot and a few have a B. The 8 usually wins, and
+   clearer readings count for more. This works much like asking several people to read a smudged sign and going with
+   what most of them saw.
+4. **It writes one line per car.** You mark where the gate is in the picture. When a car crosses that line, the tool
+   logs its plate, the time and the direction. Signs and parked cars are left out because they don't move.
+5. **It asks for help.** If the readings disagree, the plate is too small, or a shape could be either an O or a Q, the
+   tool marks that plate for a person to check, and can show you pictures of it.
+
+It does make mistakes. In its own test, it got about 4 in 5 good-sized plates exactly right, and 2 of the 34 plates it
+was confident about were wrong. So treat the log as a helpful first draft, and check a plate yourself before acting on it.
+
+The video is read on your own computer and isn't sent anywhere. The tool reads plates only: it doesn't look up who owns
+a car. A plate can still point to a person, though, so treat the log as private.
+
 ## Quick start
 
 You need [uv](https://docs.astral.sh/uv/). The models are included, so nothing is downloaded when it runs.
